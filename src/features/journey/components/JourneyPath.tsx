@@ -1,24 +1,16 @@
 import { memo, useMemo } from "react";
-import type { Lane } from "../types";
+
+type Point = { x: number; y: number };
 
 type Props = {
-  lanes: Lane[];
+  points: Point[];
   width: number;
-  spacing: number;
-  topOffset: number;
+  height: number;
 };
 
-const LANE_X: Record<Lane, number> = { left: 0.22, center: 0.5, right: 0.78 };
-
-function JourneyPathImpl({ lanes, width, spacing, topOffset }: Props) {
-  const height = topOffset * 2 + spacing * Math.max(lanes.length - 1, 0);
-
+function JourneyPathImpl({ points, width, height }: Props) {
   const d = useMemo(() => {
-    if (lanes.length === 0) return "";
-    const points = lanes.map((lane, i) => ({
-      x: LANE_X[lane] * width,
-      y: topOffset + i * spacing,
-    }));
+    if (points.length === 0) return "";
     let path = `M ${points[0]!.x} ${points[0]!.y}`;
     for (let i = 1; i < points.length; i++) {
       const prev = points[i - 1]!;
@@ -27,7 +19,7 @@ function JourneyPathImpl({ lanes, width, spacing, topOffset }: Props) {
       path += ` C ${prev.x} ${midY}, ${curr.x} ${midY}, ${curr.x} ${curr.y}`;
     }
     return path;
-  }, [lanes, width, spacing, topOffset]);
+  }, [points]);
 
   return (
     <svg
