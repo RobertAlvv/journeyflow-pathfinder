@@ -15,13 +15,19 @@ export function buildJourneyNodes(program: Program): JourneyNode[] {
   let journeyIndex = 0;
   for (const stage of program.stages) {
     for (const lesson of stage.lessons) {
+      // Current lesson always occupies the center lane so the expanded card
+      // sits over the path without colliding with adjacent node labels.
+      const lane: JourneyNode["lane"] =
+        lesson.state === "current"
+          ? "center"
+          : LANE_PATTERN[journeyIndex % LANE_PATTERN.length]!;
       nodes.push({
         id: lesson.id,
         journeyIndex,
         stageId: stage.id,
         stageName: stage.name,
         lesson,
-        lane: LANE_PATTERN[journeyIndex % LANE_PATTERN.length]!,
+        lane,
         state: lesson.state,
       });
       journeyIndex += 1;
