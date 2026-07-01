@@ -9,15 +9,16 @@ type Props = {
   y: number; // px, node center
 };
 
-const NODE_SIZE = 64;
-const CURRENT_SIZE = 88;
+const NODE_SIZE = 60;
+const CURRENT_SIZE = 80;
 
 const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNodeItem(
   { node, x, y },
   ref,
 ) {
   const size = node.state === "current" ? CURRENT_SIZE : NODE_SIZE;
-  const stackOnLeft = node.lane === "right"; // labels/card go to the opposite side
+  const stackOnLeft = node.lane === "right"; // labels go to the opposite side
+  const isCurrent = node.state === "current";
 
   return (
     <div
@@ -60,17 +61,21 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
       </div>
 
       {/* Side content */}
-      <div
-        className="absolute top-1/2 -translate-y-1/2"
-        style={
-          stackOnLeft
-            ? { right: `calc(100% + 12px)` }
-            : { left: `calc(100% + 12px)` }
-        }
-      >
-        {node.state === "current" ? (
+      {isCurrent ? (
+        <div
+          className="absolute left-1/2 top-full mt-3 w-[15rem] -translate-x-1/2"
+        >
           <CurrentLessonCard lesson={node.lesson} />
-        ) : (
+        </div>
+      ) : (
+        <div
+          className="absolute top-1/2 -translate-y-1/2"
+          style={
+            stackOnLeft
+              ? { right: `calc(100% + 12px)` }
+              : { left: `calc(100% + 12px)` }
+          }
+        >
           <div
             className={
               stackOnLeft ? "min-w-[9rem] text-right" : "min-w-[9rem] text-left"
@@ -94,8 +99,8 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
               {node.state === "completed" ? "Completada" : "Bloqueada"}
             </p>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 });
