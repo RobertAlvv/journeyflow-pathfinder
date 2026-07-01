@@ -16,6 +16,7 @@ export function useActiveStage(nodes: JourneyNode[]) {
   );
   const visible = useRef(new Map<string, number>());
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const elements = useRef(new Set<HTMLElement>());
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -49,6 +50,8 @@ export function useActiveStage(nodes: JourneyNode[]) {
       },
     );
     observerRef.current = observer;
+    // Observe anything already registered before this effect ran.
+    for (const el of elements.current) observer.observe(el);
     return () => {
       observer.disconnect();
       observerRef.current = null;
@@ -57,10 +60,11 @@ export function useActiveStage(nodes: JourneyNode[]) {
   }, [stageByNode]);
 
   const register = useCallback((_nodeId: string, el: HTMLElement | null) => {
-    const obs = observerRef.current;
-    if (!obs) return;
-    if (el) obs.observe(el);
-    // Elements unmounting are auto-unobserved by the browser; nothing to do.
+    if (el) {
+      elements.current.add(el);
+      observerRef.current?.observe(el);
+    }
+    // Detached DOM nodes are auto-unobserved; no bookkeeping needed for removal.
   }, []);
 
   return { activeStageId, register };
