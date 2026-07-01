@@ -5,6 +5,7 @@ import { JourneyNodeItem } from "./JourneyNodeItem";
 
 const LANE_X: Record<Lane, number> = { left: 0.22, center: 0.5, right: 0.78 };
 const SPACING = 180;
+const CURRENT_EXTRA = 120; // extra room around the expanded current card
 const TOP_OFFSET = 90;
 
 type Props = {
@@ -28,16 +29,26 @@ export function Journey({ nodes, registerNode }: Props) {
   }, []);
 
   const lanes = useMemo(() => nodes.map((n) => n.lane), [nodes]);
-  const positions = useMemo(
-    () =>
-      nodes.map((n) => ({
-        x: LANE_X[n.lane] * width,
-        y: TOP_OFFSET + n.journeyIndex * SPACING,
-      })),
-    [nodes, width],
-  );
+  const positions = useMemo(() => {
+    let y = TOP_OFFSET;
+    const out: { x: number; y: number }[] = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const prev = nodes[i - 1];
+      const curr = nodes[i]!;
+      if (i > 0) {
+        const bump =
+          prev?.state === "current" || curr.state === "current"
+            ? CURRENT_EXTRA
+            : 0;
+        y += SPACING + bump;
+      }
+      out.push({ x: LANE_X[curr.lane] * width, y });
+    }
+    return out;
+  }, [nodes, width]);
 
-  const totalHeight = TOP_OFFSET * 2 + Math.max(nodes.length - 1, 0) * SPACING;
+  const totalHeight =
+    (positions[positions.length - 1]?.y ?? TOP_OFFSET) + TOP_OFFSET;
 
   const setRef = useCallback(
     (nodeId: string) => (el: HTMLDivElement | null) => registerNode(nodeId, el),
