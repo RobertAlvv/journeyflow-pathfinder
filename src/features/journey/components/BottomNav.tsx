@@ -1,11 +1,18 @@
 import { BookOpen, Home, Leaf, User } from "lucide-react";
 
-const items = [
+type NavItem = {
+  id: string;
+  label: string;
+  icon: typeof Home;
+  active?: boolean;
+};
+
+const items: readonly NavItem[] = [
   { id: "inicio", label: "Inicio", icon: Home },
   { id: "clases", label: "Clases", icon: BookOpen },
   { id: "pensum", label: "Pensum", icon: Leaf, active: true },
   { id: "perfil", label: "Perfil", icon: User },
-] as const;
+];
 
 export function BottomNav() {
   return (
