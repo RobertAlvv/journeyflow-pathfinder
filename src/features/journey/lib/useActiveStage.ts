@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { JourneyNode } from "../types";
 
 /**
@@ -10,28 +10,26 @@ export function useActiveStage(nodes: JourneyNode[]) {
   const [activeStageId, setActiveStageId] = useState<string>(
     nodes[0]?.stageId ?? "",
   );
-  const refs = useRef(new Map<string, HTMLElement>());
-  const visible = useRef(new Map<string, number>()); // nodeId -> intersectionRatio
-
-  const register = (nodeId: string, el: HTMLElement | null) => {
-    if (el) refs.current.set(nodeId, el);
-    else refs.current.delete(nodeId);
-  };
+  const stageByNode = useMemo(
+    () => new Map(nodes.map((n) => [n.id, n.stageId] as const)),
+    [nodes],
+  );
+  const visible = useRef(new Map<string, number>());
+  const observerRef = useRef<IntersectionObserver | null>(null);
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
-    const stageByNode = new Map(nodes.map((n) => [n.id, n.stageId] as const));
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const nodeId = (entry.target as HTMLElement).dataset.nodeId!;
+          const nodeId = (entry.target as HTMLElement).dataset.nodeId;
+          if (!nodeId) continue;
           if (entry.isIntersecting) {
             visible.current.set(nodeId, entry.intersectionRatio);
           } else {
             visible.current.delete(nodeId);
           }
         }
-        // Winner: the visible node with highest ratio; tie → smallest journeyIndex.
         let bestId: string | null = null;
         let bestRatio = -1;
         for (const [id, ratio] of visible.current) {
@@ -46,15 +44,24 @@ export function useActiveStage(nodes: JourneyNode[]) {
         }
       },
       {
-        // Centered band — feels like "what the user is looking at".
         rootMargin: "-35% 0px -45% 0px",
         threshold: [0, 0.25, 0.5, 0.75, 1],
       },
     );
+    observerRef.current = observer;
+    return () => {
+      observer.disconnect();
+      observerRef.current = null;
+      visible.current.clear();
+    };
+  }, [stageByNode]);
 
-    for (const el of refs.current.values()) observer.observe(el);
-    return () => observer.disconnect();
-  }, [nodes]);
+  const register = useCallback((_nodeId: string, el: HTMLElement | null) => {
+    const obs = observerRef.current;
+    if (!obs) return;
+    if (el) obs.observe(el);
+    // Elements unmounting are auto-unobserved by the browser; nothing to do.
+  }, []);
 
   return { activeStageId, register };
 }
