@@ -5,7 +5,8 @@ import { JourneyNodeItem } from "./JourneyNodeItem";
 
 const LANE_X: Record<Lane, number> = { left: 0.22, center: 0.5, right: 0.78 };
 const SPACING = 180;
-const CURRENT_EXTRA = 120; // extra room around the expanded current card
+const CURRENT_EXTRA_AFTER = 340; // room for the expanded card that hangs below
+const CURRENT_EXTRA_BEFORE = 40; // a bit of breathing room above
 const TOP_OFFSET = 90;
 
 type Props = {
@@ -36,9 +37,11 @@ export function Journey({ nodes, registerNode }: Props) {
       const curr = nodes[i]!;
       if (i > 0) {
         const bump =
-          prev?.state === "current" || curr.state === "current"
-            ? CURRENT_EXTRA
-            : 0;
+          prev?.state === "current"
+            ? CURRENT_EXTRA_AFTER
+            : curr.state === "current"
+              ? CURRENT_EXTRA_BEFORE
+              : 0;
         y += SPACING + bump;
       }
       out.push({ x: LANE_X[curr.lane] * width, y });
