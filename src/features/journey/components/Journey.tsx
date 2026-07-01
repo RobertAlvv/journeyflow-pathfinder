@@ -28,7 +28,6 @@ export function Journey({ nodes, registerNode }: Props) {
     return () => ro.disconnect();
   }, []);
 
-  const lanes = useMemo(() => nodes.map((n) => n.lane), [nodes]);
   const positions = useMemo(() => {
     let y = TOP_OFFSET;
     const out: { x: number; y: number }[] = [];
@@ -63,12 +62,7 @@ export function Journey({ nodes, registerNode }: Props) {
     >
       {width > 0 && (
         <>
-          <JourneyPath
-            lanes={lanes}
-            width={width}
-            spacing={SPACING}
-            topOffset={TOP_OFFSET}
-          />
+          <JourneyPath points={positions} width={width} height={totalHeight} />
           {nodes.map((node, i) => (
             <JourneyNodeItem
               key={node.id}
