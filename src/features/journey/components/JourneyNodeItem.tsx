@@ -1,5 +1,5 @@
 import { forwardRef, memo } from "react";
-import { Calendar, Check, Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
 import type { JourneyNode } from "../types";
 import { CurrentLessonCard } from "./CurrentLessonCard";
 
@@ -9,8 +9,8 @@ type Props = {
   y: number; // px, node center
 };
 
-const NODE_SIZE = 60;
-const CURRENT_SIZE = 80;
+const NODE_SIZE = 44;
+const CURRENT_SIZE = 56;
 
 const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNodeItem(
   { node, x, y },
@@ -38,33 +38,24 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
         className="relative grid place-items-center rounded-full"
         style={{ width: size, height: size }}
       >
-        {node.state === "current" && (
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 rounded-full"
-            style={{ boxShadow: "var(--shadow-glow)" }}
-          />
-        )}
         <div
           className={
             node.state === "completed"
-              ? "grid h-full w-full place-items-center rounded-full bg-olive text-primary-foreground shadow-[var(--shadow-soft)] ring-4 ring-gold-soft/40"
+              ? "grid h-full w-full place-items-center rounded-full bg-olive text-surface-dark-foreground"
               : node.state === "current"
-                ? "grid h-full w-full place-items-center rounded-full bg-gradient-to-br from-[oklch(0.9_0.14_85)] to-[oklch(0.72_0.15_75)] text-foreground font-display text-2xl font-semibold shadow-[var(--shadow-lifted)] ring-2 ring-gold"
-                : "grid h-full w-full place-items-center rounded-full bg-locked text-locked-foreground shadow-[var(--shadow-soft)] ring-2 ring-border/60"
+                ? "grid h-full w-full place-items-center rounded-full bg-gold text-foreground font-display text-lg font-semibold ring-[6px] ring-gold-soft/60"
+                : "grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border"
           }
         >
-          {node.state === "completed" && <Check className="h-6 w-6" strokeWidth={3} />}
+          {node.state === "completed" && <Check className="h-4 w-4" strokeWidth={2.5} />}
           {node.state === "current" && <span>{node.lesson.index}</span>}
-          {node.state === "locked" && <Lock className="h-5 w-5" />}
+          {node.state === "locked" && <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />}
         </div>
       </div>
 
       {/* Side content */}
       {isCurrent ? (
-        <div
-          className="absolute left-1/2 top-full mt-3 w-[15rem] -translate-x-1/2"
-        >
+        <div className="absolute left-1/2 top-full mt-4 w-[19rem] max-w-[86vw] -translate-x-1/2">
           <CurrentLessonCard lesson={node.lesson} />
         </div>
       ) : (
@@ -72,8 +63,8 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
           className="absolute top-1/2 -translate-y-1/2"
           style={
             stackOnLeft
-              ? { right: `calc(100% + 12px)` }
-              : { left: `calc(100% + 12px)` }
+              ? { right: `calc(100% + 14px)` }
+              : { left: `calc(100% + 14px)` }
           }
         >
           <div
@@ -81,22 +72,18 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
               stackOnLeft ? "min-w-[9rem] text-right" : "min-w-[9rem] text-left"
             }
           >
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-olive-soft">
               Clase {node.lesson.index}
-            </p>
-            <p className="mt-0.5 text-[13px] font-semibold leading-tight text-foreground">
-              {node.lesson.title}
             </p>
             <p
               className={
-                "mt-1 inline-flex items-center gap-1 text-[11px] " +
+                "mt-1 text-[13px] leading-tight " +
                 (node.state === "completed"
-                  ? "text-olive-soft"
-                  : "text-muted-foreground")
+                  ? "text-foreground/85"
+                  : "text-foreground/50")
               }
             >
-              <Calendar className="h-3 w-3" />
-              {node.state === "completed" ? "Completada" : "Bloqueada"}
+              {node.lesson.title}
             </p>
           </div>
         </div>
