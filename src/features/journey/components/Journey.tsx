@@ -4,10 +4,10 @@ import { JourneyPath } from "./JourneyPath";
 import { JourneyNodeItem } from "./JourneyNodeItem";
 
 const LANE_X: Record<Lane, number> = { left: 0.22, center: 0.5, right: 0.78 };
-const SPACING = 180;
-const CURRENT_EXTRA_AFTER = 340; // room for the expanded card that hangs below
-const CURRENT_EXTRA_BEFORE = 40; // a bit of breathing room above
-const TOP_OFFSET = 90;
+const SPACING = 130;
+const CURRENT_EXTRA_AFTER = 460; // room for the dark expanded card
+const CURRENT_EXTRA_BEFORE = 40; // breathing room above
+const TOP_OFFSET = 70;
 
 type Props = {
   nodes: JourneyNode[];
