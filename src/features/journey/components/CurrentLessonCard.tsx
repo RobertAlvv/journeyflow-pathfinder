@@ -1,70 +1,85 @@
 import { memo } from "react";
-import { ChevronRight, Clock, MapPin, User } from "lucide-react";
+import { Clock, MapPin, User } from "lucide-react";
 import type { Lesson } from "../types";
 
 function CurrentLessonCardImpl({ lesson }: { lesson: Lesson }) {
+  const attendanceLabel =
+    lesson.attendance === "pending"
+      ? "Pendiente"
+      : lesson.attendance === "confirmed"
+        ? "Confirmada"
+        : lesson.attendance === "missed"
+          ? "Faltó"
+          : null;
+
   return (
-    <div className="w-full max-w-[15rem] rounded-2xl border border-border/70 bg-card p-4 shadow-[var(--shadow-lifted)]">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ember">
-        Clase {lesson.index}
-      </p>
-      <h3 className="mt-1 font-display text-xl italic leading-tight text-foreground">
+    <article className="relative w-full overflow-hidden rounded-[28px] bg-surface-dark p-6 text-surface-dark-foreground">
+      {/* Decorative arcs — same feel as "Salsa Cubana" card */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full border border-surface-dark-foreground/10"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full border border-surface-dark-foreground/[0.06]"
+      />
+
+      <div className="relative flex items-center justify-between">
+        <span className="inline-flex items-center rounded-full bg-surface-dark-foreground/[0.08] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-surface-dark-muted">
+          Clase {lesson.index}
+        </span>
+      </div>
+
+      <h3 className="relative mt-4 font-display text-[28px] leading-[1.05] text-surface-dark-foreground">
         {lesson.title}
       </h3>
 
-      <ul className="mt-3 space-y-1.5 text-[13px] text-foreground/85">
+      <ul className="relative mt-4 space-y-2 text-[13px] text-surface-dark-foreground/85">
         {lesson.schedule && (
-          <li className="flex items-center gap-2">
-            <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+          <li className="flex items-center gap-2.5">
+            <Clock className="h-3.5 w-3.5 text-surface-dark-muted" />
             <span>{lesson.schedule}</span>
           </li>
         )}
         {lesson.teacher && (
-          <li className="flex items-center gap-2">
-            <User className="h-3.5 w-3.5 text-muted-foreground" />
+          <li className="flex items-center gap-2.5">
+            <User className="h-3.5 w-3.5 text-surface-dark-muted" />
             <span>{lesson.teacher}</span>
           </li>
         )}
         {lesson.location && (
-          <li className="flex items-center gap-2">
-            <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+          <li className="flex items-center gap-2.5">
+            <MapPin className="h-3.5 w-3.5 text-surface-dark-muted" />
             <span>{lesson.location}</span>
           </li>
         )}
       </ul>
 
       {lesson.objective && (
-        <div className="mt-3 border-t border-border/60 pt-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-ember">
-            Objetivo actual
+        <div className="relative mt-5 border-t border-surface-dark-foreground/10 pt-4">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-surface-dark-muted">
+            Objetivo
           </p>
-          <p className="mt-1 text-[13px] leading-snug text-foreground/90">
+          <p className="mt-1.5 text-[13px] leading-snug text-surface-dark-foreground/90">
             {lesson.objective}
           </p>
         </div>
       )}
 
-      {lesson.attendance && (
-        <div className="mt-3 flex items-center justify-between border-t border-border/60 pt-3">
-          <span className="text-[12px] text-muted-foreground">Asistencia</span>
-          <span className="rounded-full bg-gold-soft/60 px-2.5 py-0.5 text-[11px] font-medium text-foreground">
-            {lesson.attendance === "pending"
-              ? "Pendiente"
-              : lesson.attendance === "confirmed"
-                ? "Confirmada"
-                : "Faltó"}
-          </span>
+      {attendanceLabel && (
+        <div className="relative mt-4 inline-flex items-center gap-2 rounded-full bg-surface-dark-foreground/[0.08] px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-surface-dark-muted">
+          <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+          Asistencia · {attendanceLabel}
         </div>
       )}
 
       <button
         type="button"
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-[var(--shadow-soft)] transition-transform active:scale-[0.98]"
+        className="relative mt-6 w-full rounded-full bg-gold px-6 py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-foreground transition-transform active:scale-[0.99]"
       >
-        Ver clase
-        <ChevronRight className="h-4 w-4" />
+        Confirmar asistencia
       </button>
-    </div>
+    </article>
   );
 }
 
