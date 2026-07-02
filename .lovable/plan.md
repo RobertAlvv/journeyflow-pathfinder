@@ -1,85 +1,115 @@
 
-# Journey — arquitectura mobile-first (React + TanStack Start)
+# Pensum — pasada de fidelidad visual 100%
 
-Migración de la pantalla de recorrido académico a la arquitectura del wireframe: **Sticky Header de contexto** + **Journey continuo de clases**, en viewport móvil, reutilizando el stack ya presente (React 19, Tailwind v4, tokens en `src/styles.css`, shadcn/ui).
+Objetivo: que Pensum se sienta diseñada por el mismo autor que Inicio y Detalle de Clase. Nada de rediseño funcional, sin cambiar navegación, jerarquía, componentes lógicos, orden ni contenido. Sólo lenguaje visual.
 
-Aclaración: este proyecto está vacío (solo el placeholder por defecto). No existe todavía un Design System propio ni componentes previos que reutilizar, así que se establece una base mínima de tokens (paleta tierra/oliva/dorado, tipografía serif display + sans body, sombras suaves, radios generosos) alineada al wireframe adjunto, y **toda** la pantalla se construye contra esa base para que se sienta coherente desde el primer render. Nada de esta base se rediseñará después: es el DS del proyecto.
+## 1. Sistema de diseño extraído de las referencias (única fuente de verdad)
 
-## Arquitectura funcional
+Antes de tocar Pensum, congelo los patrones que aparecen en las dos pantallas de referencia. Todo lo que se aplique debe salir de aquí.
 
-Dos responsabilidades independientes, sin acoplamiento cruzado:
+**Paleta** (ya en tokens, ajusto valores para calcarlos):
+- `--background` hueso cálido (bone) muy claro
+- `--card` blanco cálido con contorno casi invisible
+- `--foreground` grafito verdoso oscuro (no negro)
+- `--olive` verde oliva profundo, casi negro-verde — usado en la **card oscura destacada**, iconos activos, progress fill, texto de marca
+- `--olive-soft` oliva medio para acentos secundarios y "ETAPA ACTIVA"
+- `--gold` dorado arena — CTA principal, fills de progreso, avatar del usuario
+- `--gold-soft` dorado pálido para chips (`12 días`), fondos de "recomendado hoy"
+- `--ember` no se usa como rojo/naranja fuerte: en refs los labels en mayúsculas espaciadas son **oliva-soft o dorado apagado**, no ámbar. Retiro el uso ember en labels.
+- Éxito (asistencia +8%) verde bosque discreto — sólo si se necesita
+- Sin gradientes, sin brillos, sin glows.
 
-1. **StickyHeader** — solo contexto (marca, racha, avatar, etapa activa, progreso). Fijo durante el scroll. Deriva la etapa activa observando qué `JourneyNode` están visibles (IntersectionObserver). Nunca se inserta dentro del Journey.
-2. **Journey** — solo clases. Un único camino SVG continuo, nodos alternados horizontalmente (`center → left → right → left → center → right`), tarjeta expandida en el nodo `current`. Sin `StageCard`, `StageHeader`, `StageDivider`, agrupaciones ni separadores por etapa.
+**Tipografía**:
+- Display serif itálica (Cormorant) para: nombre del usuario/etapa/título de sesión (mayúscula inicial, tamaño grande, tracking normal). Confirmar itálica sólo en títulos principales.
+- Sans (Inter) para todo lo demás.
+- Labels: **mayúsculas con tracking amplio (~0.14em)**, peso medium, tamaño 10–11px, color oliva-soft o muted. Nunca ember.
+- Cuerpos 14–15px, line-height generoso.
 
-## Restricción arquitectónica
+**Espaciado / ritmo**:
+- Márgenes laterales 20–24px (`px-5`/`px-6`).
+- Padding interno de cards 20–24px.
+- Separación entre bloques verticales 24–32px.
+- Mucho aire arriba y abajo dentro de cada card.
 
-El renderer del Journey **no conoce `Stage`**. Consume solo `JourneyNode[]`:
+**Bordes / radios**:
+- Cards grandes: ~28px (`rounded-3xl`/`rounded-[28px]`).
+- Chips y pills: fully rounded.
+- Botones: fully rounded (pill) — NO rectangulares con esquinas suaves.
+- Bordes casi imperceptibles (`border-border/40`) o sin borde con sombra suave.
 
-```ts
-type JourneyNode = {
-  id: string;
-  journeyIndex: number;      // 0..N-1 continuo
-  stageId: string;
-  stageName: string;         // solo para que el header lo lea, no para renderizar en el camino
-  lesson: Lesson;
-  lane: "left" | "center" | "right";
-  state: "completed" | "current" | "locked";
-};
-```
+**Sombras**:
+- Una sola sombra base muy difusa y baja opacidad (`0 10px 30px -18px rgba(...)`).
+- Nada de anillos, glows, ni sombras dobles.
+- Card oscura: sin sombra, se apoya sola.
 
-Un selector puro `buildJourneyNodes(program: Program): JourneyNode[]` aplana etapas → clases, calcula `lane` por `journeyIndex % patrón` y asigna `state`. El componente `Journey` recibe únicamente ese array.
+**Iconografía**:
+- Lucide, stroke 1.75, tamaño 16–20px, color muted por defecto.
+- Iconos con contenedor: círculo blanco con sombra muy suave.
 
-## Estructura de archivos
+**Componentes tipo de las refs (a reusar en Pensum)**:
+- **Card oscura destacada** (fondo oliva profundo, texto crema, CTA dorado pill, chip semi-transparente arriba a la izquierda con label en oliva-soft).
+- **Card clara** (fondo card, radio grande, label en mayúsculas espaciadas + título serif + contenido).
+- **Chip informativo** (fondo dorado-suave o beige, icono + valor + etiqueta).
+- **Progress bar** finita (2px), fondo `secondary`, fill oliva o dorado, sin animación aparatosa.
+- **Pill/badge "ETAPA ACTIVA"** con icono + texto en mayúsculas.
+- **Bottom nav** minimal: icono + label en mayúsculas espaciadas, sin punto ember bajo el activo (las refs usan sólo un punto neutro pequeño y el icono más marcado).
 
-```text
-src/
-  styles.css                          # tokens (paleta, tipografía, sombras, radios)
-  routes/
-    __root.tsx                        # head() con título/description reales + fuentes
-    index.tsx                         # monta <PensumScreen />
-  features/journey/
-    types.ts                          # Program, Stage, Lesson, JourneyNode
-    data/program.mock.ts              # mock tipado (Sămânță + etapas siguientes)
-    lib/buildJourneyNodes.ts          # selector puro etapas → JourneyNode[]
-    lib/useActiveStage.ts             # IntersectionObserver → stageId activo
-    components/
-      PensumScreen.tsx                # layout: StickyHeader + Journey + BottomNav
-      StickyHeader.tsx                # marca, racha, avatar, etapa activa, progreso
-      Journey.tsx                     # contenedor scroll + path SVG continuo
-      JourneyPath.tsx                 # un único <svg> que dibuja la carretera
-      JourneyNodeItem.tsx             # nodo (completed/current/locked) posicionado por lane
-      CurrentLessonCard.tsx           # tarjeta expandida del nodo current
-      BottomNav.tsx                   # Inicio/Clases/Pensum/Perfil
-      FloatingActions.tsx             # botones Mapa / Meta
-```
+## 2. Aplicación a Pensum
 
-## Camino continuo
+Mantengo componentes existentes (`StickyHeader`, `Journey`, `JourneyPath`, `JourneyNodeItem`, `CurrentLessonCard`, `BottomNav`, `FloatingActions`) y su composición. Sólo cambia estilo.
 
-Un único `<svg>` absoluto detrás de los nodos, altura = `nodes.length * SPACING`. La `path d=""` se genera a partir de las posiciones `(x, y)` de cada nodo (x por `lane`, y por `journeyIndex`), suavizada con curvas cúbicas. Los nodos se posicionan absolutamente sobre ese mismo sistema de coordenadas, así que camino y nodos siempre coinciden y el recorrido no se reinicia por etapa.
+### `src/styles.css`
+- Ajustar `--background`, `--card`, `--foreground`, `--olive`, `--gold`, `--gold-soft`, `--path`, `--path-dash` para calcar las capturas.
+- Redefinir `--shadow-soft` como sombra única, muy difusa y baja opacidad. Eliminar `--shadow-lifted` fuerte y `--shadow-glow` (el "current" no lleva halo). Reemplazar por variantes suaves.
+- Añadir tokens de superficie oscura: `--surface-dark` (oliva profundo), `--surface-dark-foreground` (crema).
+- Retirar `oklch(...)` inline en gradientes de nodo current.
 
-## Sticky Header reactivo
+### `StickyHeader`
+- Alinear con Inicio: barra superior más aireada, marca en display serif (no tracking gigante), avatar circular con iniciales sobre fondo dorado-suave (mismo tratamiento que ref).
+- "Racha" convertida en **chip beige** con icono + número + label — mismo componente visual que `12 días` / `5 prácticas` en la ref de Inicio.
+- Strip de contexto: card clara con label mayúsculas espaciadas ("ETAPA ACTIVA"), título serif itálico de la etapa, línea meta muted, progress finito. Sin ember, sin ring, sin sombra elevada.
 
-`useActiveStage(nodeRefs)` registra cada nodo en un `IntersectionObserver` con `rootMargin` centrado en el viewport, mantiene el `stageId` del nodo más cercano al centro y lo publica vía un pequeño store local (sin sincronización imperativa desde el Journey). El header lee ese `stageId` + progreso derivado (`completadas / total` de esa etapa) y actualiza título y barra.
+### `Journey` + `JourneyPath`
+- El camino se integra al fondo: stroke más fino (~18px cuerpo, 28px cushion opaco ~35%), color `--path` casi mimético con el fondo, dash central más discreto o eliminado. Sin filter blur externo (o muy leve).
+- Sin cambios de layout ni de posicionamiento (serpenteo intacto).
 
-## Rendimiento
+### `JourneyNodeItem`
+- **Completed**: círculo oliva profundo, check crema, sin anillo dorado; sombra base única.
+- **Current**: círculo dorado plano (sin gradiente ni glow), número en display serif, borde interno crema muy sutil. Anillo exterior beige finito, no glow.
+- **Locked**: círculo `card` con borde `border/60`, icono lock muted; sin ring extra.
+- Labels laterales: "CLASE N" en label mayúscula espaciada oliva-soft; título en sans 13px medium; meta en muted 11px con icono lucide 12px.
 
-- `JourneyNodeItem` y `JourneyPath` envueltos en `React.memo`.
-- `buildJourneyNodes` y las coordenadas del path memoizados con `useMemo`.
-- Claves estables por `node.id`.
-- Separación estricta datos ↔ presentación; el renderer no importa nada de `Stage`.
+### `CurrentLessonCard` (hereda de la card de "Tu próxima sesión")
+- Convertir en la **card oscura destacada** oliva profundo con:
+  - chip "PRÓXIMA SESIÓN" arriba en oliva-soft
+  - título serif crema
+  - meta (horario / profesor / salón) en crema atenuado
+  - CTA pill dorado "Confirmar asistencia" / "Ver clase"
+- Mantiene toda la información actual (horario, teacher, location, objetivo, attendance). El bloque "objetivo actual" pasa a un divisor sutil dentro de la misma card oscura.
+- Ancho igual al del contenido de la pantalla en su punto de anclaje del nodo current, respetando el layout serpenteante (se posiciona bajo el nodo current, como ya hace).
 
-## Detalles visuales (una sola vez, aquí)
+### `BottomNav`
+- Igualar a la ref: icono lucide + label mayúscula tracking amplio, activo con icono más marcado y punto neutro pequeño (no ember). Borde superior casi invisible.
 
-Tokens en `src/styles.css` (oklch): fondo hueso, oliva oscuro para `completed`/CTA, dorado luminoso para `current`, gris cálido para `locked`, texto grafito, acento ámbar para etiquetas ("ETAPA ACTIVA", "Clase N"). Tipografía: `Cormorant Garamond` (display, nombre de etapa y título de clase) + `Inter` (UI/meta), cargadas como `<link>` en el `head()` del root (Tailwind v4). Sombras suaves, radios `2xl`, tarjeta actual con borde sutil y sombra elevada. Iconografía `lucide-react` (ya disponible).
+### `FloatingActions`
+- Retirar. Las refs no muestran FABs. Si se quieren mantener por lógica, dejarlos ocultos por defecto (fuera de alcance de esta pasada), pero por defecto los quito de la pantalla porque introducen ruido que rompe la sensación premium.
 
-## Fuera de alcance
+### `PensumScreen`
+- Márgenes laterales `px-5`, ritmo vertical `space-y-6`/`space-y-8`, fondo `background` plano.
+- Mensaje "Desliza para explorar tu camino" en label mayúscula espaciada muted, sin animación bounce marcada.
 
-- Backend / persistencia (mock estático).
-- Rediseño posterior de tokens.
-- Cualquier `StageCard`, `StageHeader`, `StageSection`, `StageDivider` o agrupación visual por etapa.
-- Múltiples SVG o caminos independientes.
+## 3. Fuera de alcance
 
-## Verificación
+- Cambios de navegación, flujo, lógica de estados, datos mock, comportamiento del `IntersectionObserver`, arquitectura de tipos.
+- Añadir componentes nuevos que no existan en las refs.
+- Modo oscuro (las refs son claras).
+- Backend.
 
-Playwright headless en viewport 390×844: screenshot inicial (header muestra "Sămânță (Semilla)"), scroll hasta clases de la siguiente etapa y screenshot (header debe cambiar de etapa y actualizar progreso), sin errores en consola.
+## 4. Verificación
+
+Playwright headless 390×844:
+1. Screenshot inicial: header debe leerse como la ref de Inicio (marca serif, chip racha beige, avatar dorado); card de contexto con "ETAPA ACTIVA".
+2. Screenshot con nodo current visible: la card actual debe ser oscura oliva con CTA pill dorado, réplica visual de "Tu próxima sesión".
+3. Scroll hasta cambio de etapa: header actualiza sin cambiar identidad visual.
+4. Comparar contra las dos capturas de referencia lado a lado; ajustar tokens hasta calzar en color, radios, sombras, tipografía y ritmo.
+5. Sin errores en consola, sin cambios en tests existentes.
