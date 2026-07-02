@@ -29,38 +29,15 @@ function JourneyPathImpl({ points, width, height }: Props) {
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
     >
-      <defs>
-        <filter id="road-shadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feGaussianBlur stdDeviation="4" />
-        </filter>
-      </defs>
-      {/* Soft cushion */}
-      <path
-        d={d}
-        fill="none"
-        stroke="var(--path)"
-        strokeWidth={44}
-        strokeLinecap="round"
-        opacity={0.5}
-        filter="url(#road-shadow)"
-      />
-      {/* Road body */}
-      <path
-        d={d}
-        fill="none"
-        stroke="var(--path)"
-        strokeWidth={30}
-        strokeLinecap="round"
-      />
-      {/* Center dashed line */}
+      {/* Single, refined path — dashed thread on bone background */}
       <path
         d={d}
         fill="none"
         stroke="var(--path-dash)"
-        strokeWidth={1.5}
+        strokeWidth={2}
         strokeLinecap="round"
-        strokeDasharray="2 8"
-        opacity={0.8}
+        strokeDasharray="2 10"
+        opacity={0.9}
       />
     </svg>
   );
