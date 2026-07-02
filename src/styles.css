@@ -67,51 +67,55 @@
   --color-locked: var(--locked);
   --color-locked-foreground: var(--locked-foreground);
   --color-path: var(--path);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-foreground: var(--surface-dark-foreground);
+  --color-surface-dark-muted: var(--surface-dark-muted);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
 }
 
 :root {
-  --radius: 1rem;
+  --radius: 1.25rem;
   /* Ceres palette — bone, olive, gold, ember */
-  --background: oklch(0.975 0.012 90);
-  --foreground: oklch(0.24 0.02 80);
-  --card: oklch(0.995 0.006 90);
-  --card-foreground: oklch(0.24 0.02 80);
-  --popover: oklch(0.995 0.006 90);
-  --popover-foreground: oklch(0.24 0.02 80);
-  --primary: oklch(0.38 0.055 118);
-  --primary-foreground: oklch(0.975 0.012 90);
-  --secondary: oklch(0.94 0.018 88);
-  --secondary-foreground: oklch(0.32 0.03 100);
-  --muted: oklch(0.94 0.018 88);
-  --muted-foreground: oklch(0.5 0.02 90);
-  --accent: oklch(0.78 0.13 78);
-  --accent-foreground: oklch(0.24 0.02 80);
+  --background: oklch(0.965 0.014 88);
+  --foreground: oklch(0.26 0.02 100);
+  --card: oklch(0.985 0.01 88);
+  --card-foreground: oklch(0.26 0.02 100);
+  --popover: oklch(0.985 0.01 88);
+  --popover-foreground: oklch(0.26 0.02 100);
+  --primary: oklch(0.72 0.11 82);
+  --primary-foreground: oklch(0.24 0.03 100);
+  --secondary: oklch(0.93 0.02 88);
+  --secondary-foreground: oklch(0.3 0.03 100);
+  --muted: oklch(0.93 0.02 88);
+  --muted-foreground: oklch(0.52 0.025 95);
+  --accent: oklch(0.78 0.11 82);
+  --accent-foreground: oklch(0.26 0.02 100);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.9 0.015 88);
   --input: oklch(0.9 0.015 88);
-  --ring: oklch(0.78 0.13 78);
+  --ring: oklch(0.78 0.11 82);
 
   /* Journey semantic tokens */
-  --gold: oklch(0.82 0.14 82);
-  --gold-soft: oklch(0.9 0.09 85);
-  --gold-glow: oklch(0.88 0.16 82 / 0.55);
-  --olive: oklch(0.36 0.05 118);
-  --olive-soft: oklch(0.55 0.05 118);
-  --ember: oklch(0.62 0.15 55);
-  --locked: oklch(0.82 0.01 90);
-  --locked-foreground: oklch(0.55 0.015 90);
-  --path: oklch(0.88 0.015 88);
-  --path-dash: oklch(0.75 0.05 82);
+  --gold: oklch(0.75 0.11 82);
+  --gold-soft: oklch(0.92 0.05 85);
+  --olive: oklch(0.3 0.04 118);
+  --olive-soft: oklch(0.55 0.05 115);
+  --ember: oklch(0.6 0.09 90);
+  --locked: oklch(0.94 0.012 90);
+  --locked-foreground: oklch(0.6 0.02 95);
+  --path: oklch(0.92 0.015 88);
+  --path-dash: oklch(0.82 0.03 88);
 
-  --shadow-soft: 0 1px 2px oklch(0.3 0.02 80 / 0.04),
-    0 8px 24px -8px oklch(0.3 0.02 80 / 0.12);
-  --shadow-lifted: 0 2px 4px oklch(0.3 0.02 80 / 0.06),
-    0 16px 40px -12px oklch(0.3 0.02 80 / 0.18);
-  --shadow-glow: 0 0 0 6px oklch(0.88 0.16 82 / 0.18),
-    0 0 32px 4px oklch(0.88 0.16 82 / 0.35);
+  /* Dark accent surface used by hero cards ("Tu próxima sesión") */
+  --surface-dark: oklch(0.28 0.035 118);
+  --surface-dark-foreground: oklch(0.94 0.02 90);
+  --surface-dark-muted: oklch(0.72 0.06 95);
+
+  --shadow-soft: 0 10px 30px -18px oklch(0.3 0.03 100 / 0.22);
+  --shadow-lifted: 0 14px 40px -22px oklch(0.28 0.03 100 / 0.28);
+  --shadow-glow: 0 10px 30px -18px oklch(0.3 0.03 100 / 0.22);
 
   --font-display: "Cormorant Garamond", ui-serif, Georgia, serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
