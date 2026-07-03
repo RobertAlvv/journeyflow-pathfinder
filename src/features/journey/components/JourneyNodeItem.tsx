@@ -38,12 +38,25 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
         className="relative grid place-items-center rounded-full"
         style={{ width: size, height: size }}
       >
+        {isCurrent && (
+          <>
+            {/* Elegant halo — soft breathing ring around the active node */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -inset-3 rounded-full bg-gold/15 blur-md"
+            />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute -inset-1.5 rounded-full ring-1 ring-gold-soft/70 animate-[pulse_2.8s_ease-in-out_infinite]"
+            />
+          </>
+        )}
         <div
           className={
             node.state === "completed"
               ? "grid h-full w-full place-items-center rounded-full bg-olive text-surface-dark-foreground"
               : node.state === "current"
-                ? "grid h-full w-full place-items-center rounded-full bg-gold text-foreground font-display text-lg font-semibold ring-[6px] ring-gold-soft/60"
+                ? "relative grid h-full w-full place-items-center rounded-full bg-gold text-foreground font-display text-lg font-semibold shadow-[0_10px_30px_-10px_oklch(0.75_0.11_82/0.55)] ring-2 ring-background"
                 : "grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border"
           }
         >
@@ -85,6 +98,14 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
             >
               {node.lesson.title}
             </p>
+            {node.state === "locked" && node.lesson.preview && (
+              <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground/70">
+                <span className="text-olive-soft/80">Aprenderás · </span>
+                <span className="normal-case tracking-normal text-foreground/55">
+                  {node.lesson.preview}
+                </span>
+              </p>
+            )}
           </div>
         </div>
       )}
