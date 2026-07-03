@@ -39,25 +39,18 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
         style={{ width: size, height: size }}
       >
         {isCurrent && (
-          <>
-            {/* Elegant halo — soft breathing ring around the active node */}
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -inset-3 rounded-full bg-gold/15 blur-md"
-            />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -inset-1.5 rounded-full ring-1 ring-gold-soft/70 animate-[pulse_2.8s_ease-in-out_infinite]"
-            />
-          </>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -inset-1.5 rounded-full ring-1 ring-gold-soft/60"
+          />
         )}
         <div
           className={
             node.state === "completed"
-              ? "grid h-full w-full place-items-center rounded-full bg-olive text-surface-dark-foreground"
+              ? "grid h-full w-full place-items-center rounded-full bg-olive text-surface-dark-foreground ring-1 ring-border/50"
               : node.state === "current"
-                ? "relative grid h-full w-full place-items-center rounded-full bg-gold text-foreground font-display text-lg font-semibold shadow-[0_10px_30px_-10px_oklch(0.75_0.11_82/0.55)] ring-2 ring-background"
-                : "grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border"
+                ? "relative grid h-full w-full place-items-center rounded-full bg-gold-soft text-foreground/85 font-display text-lg font-semibold ring-1 ring-border/50"
+                : "grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border/60"
           }
         >
           {node.state === "completed" && <Check className="h-4 w-4" strokeWidth={2.5} />}
