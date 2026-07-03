@@ -10,6 +10,12 @@ export type Lesson = {
   location?: string;
   objective?: string;
   attendance?: "pending" | "confirmed" | "missed";
+  /** Short teaser shown on locked nodes to spark curiosity. */
+  preview?: string;
+  /** Title of the lesson unlocked after this one — used on the current card. */
+  unlocks?: string;
+  /** Count of downloadable resources (videos/audios/reads) for this lesson. */
+  resourcesCount?: number;
 };
 
 export type Stage = {

@@ -17,6 +17,12 @@ export function StickyHeader({ program, activeStageId, streak }: Props) {
   const total = stage.lessons.length;
   const completed = stage.lessons.filter((l) => l.state === "completed").length;
   const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+  const remaining = Math.max(0, total - completed);
+  const stageShort = stage.name.split(" ")[0] ?? stage.name;
+  const remainingLabel =
+    remaining === 0
+      ? `Etapa ${stageShort} completada`
+      : `Te ${remaining === 1 ? "falta 1 clase" : `faltan ${remaining} clases`} para completar ${stageShort}`;
 
   return (
     <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
@@ -72,8 +78,8 @@ export function StickyHeader({ program, activeStageId, streak }: Props) {
             />
           </div>
           <div className="mt-2 flex items-baseline justify-between">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-olive-soft">
-              Avance de la etapa
+            <p className="text-[12px] italic text-muted-foreground">
+              {remainingLabel}
             </p>
             <p className="text-[13px] font-medium text-foreground/80">{percent}%</p>
           </div>
