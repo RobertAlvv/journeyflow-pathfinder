@@ -1,5 +1,5 @@
 import { memo } from "react";
-import { Clock, MapPin, User } from "lucide-react";
+import { ArrowRight, Clock, MapPin, Sparkles, User } from "lucide-react";
 import type { Lesson } from "../types";
 
 function CurrentLessonCardImpl({ lesson }: { lesson: Lesson }) {
@@ -66,6 +66,20 @@ function CurrentLessonCardImpl({ lesson }: { lesson: Lesson }) {
         </div>
       )}
 
+      {lesson.unlocks && (
+        <div className="relative mt-4 flex items-start gap-2.5 rounded-2xl bg-surface-dark-foreground/[0.06] px-3.5 py-3">
+          <Sparkles className="mt-[2px] h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={1.75} />
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-surface-dark-muted">
+              Al completar desbloquearás
+            </p>
+            <p className="mt-0.5 truncate text-[13px] text-surface-dark-foreground/95">
+              {lesson.unlocks}
+            </p>
+          </div>
+        </div>
+      )}
+
       {attendanceLabel && (
         <div className="relative mt-4 inline-flex items-center gap-2 rounded-full bg-surface-dark-foreground/[0.08] px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-surface-dark-muted">
           <span className="h-1.5 w-1.5 rounded-full bg-gold" />
@@ -79,6 +93,27 @@ function CurrentLessonCardImpl({ lesson }: { lesson: Lesson }) {
       >
         Confirmar asistencia
       </button>
+
+      <div className="relative mt-3 flex items-center justify-between text-[12px]">
+        {lesson.resourcesCount ? (
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 text-surface-dark-foreground/80 transition-opacity hover:opacity-100 opacity-90"
+          >
+            <span>Explorar {lesson.resourcesCount} recursos</span>
+            <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
+          </button>
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          className="inline-flex items-center gap-1 text-surface-dark-muted transition-colors hover:text-surface-dark-foreground"
+        >
+          <span>Ver detalle</span>
+          <ArrowRight className="h-3 w-3" strokeWidth={1.75} />
+        </button>
+      </div>
     </article>
   );
 }
