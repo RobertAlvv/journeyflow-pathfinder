@@ -5,7 +5,7 @@ import { JourneyNodeItem } from "./JourneyNodeItem";
 
 const LANE_X: Record<Lane, number> = { left: 0.22, center: 0.5, right: 0.78 };
 const SPACING = 130;
-const CURRENT_EXTRA_AFTER = 460; // room for the dark expanded card
+const CURRENT_EXTRA_AFTER = 560; // room for the dark expanded card (with unlock strip + secondary row)
 const CURRENT_EXTRA_BEFORE = 40; // breathing room above
 const TOP_OFFSET = 70;
 
