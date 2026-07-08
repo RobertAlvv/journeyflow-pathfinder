@@ -70,6 +70,11 @@
   --color-surface-dark: var(--surface-dark);
   --color-surface-dark-foreground: var(--surface-dark-foreground);
   --color-surface-dark-muted: var(--surface-dark-muted);
+  --color-state-amber: var(--state-amber);
+  --color-state-clay: var(--state-clay);
+  --color-state-sage: var(--state-sage);
+  --color-state-parchment: var(--state-parchment);
+  --color-state-gold-bright: var(--state-gold-bright);
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
 }
@@ -112,6 +117,13 @@
   --surface-dark: oklch(0.28 0.035 118);
   --surface-dark-foreground: oklch(0.94 0.02 90);
   --surface-dark-muted: oklch(0.72 0.06 95);
+
+  /* Contextual state tokens — warm palette, no pure red */
+  --state-amber: oklch(0.82 0.13 78);
+  --state-clay: oklch(0.62 0.12 42);
+  --state-sage: oklch(0.78 0.05 130);
+  --state-parchment: oklch(0.94 0.03 88);
+  --state-gold-bright: oklch(0.83 0.14 82);
 
   --shadow-soft: 0 10px 30px -18px oklch(0.3 0.03 100 / 0.22);
   --shadow-lifted: 0 14px 40px -22px oklch(0.28 0.03 100 / 0.28);
@@ -183,5 +195,50 @@
   .font-display {
     font-family: var(--font-display);
     font-feature-settings: "liga", "dlig";
+  }
+}
+
+/* Journey micro-interactions — subtle, purposeful, editorial */
+@keyframes ceres-stamp-in {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes ceres-halo-out {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+@keyframes ceres-flame-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+@keyframes ceres-chip-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 oklch(0.82 0.13 78 / 0.55); }
+  50% { box-shadow: 0 0 0 6px oklch(0.82 0.13 78 / 0); }
+}
+@keyframes ceres-confetti-fall {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--tx, 0), var(--ty, 80px)) rotate(var(--tr, 180deg)); opacity: 0; }
+}
+@keyframes ceres-dot-glide {
+  0% { transform: translateX(-6px); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+.ceres-stamp { animation: ceres-stamp-in 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.ceres-halo { animation: ceres-halo-out 800ms ease-out both; }
+.ceres-flame-pulse { animation: ceres-flame-pulse 600ms ease-in-out 1; }
+.ceres-chip-pulse { animation: ceres-chip-pulse 2400ms ease-in-out infinite; }
+.ceres-confetti { animation: ceres-confetti-fall var(--dur, 1200ms) cubic-bezier(0.2, 0.6, 0.3, 1) both; }
+.ceres-dot-glide { animation: ceres-dot-glide 500ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ceres-stamp,
+  .ceres-halo,
+  .ceres-flame-pulse,
+  .ceres-chip-pulse,
+  .ceres-confetti,
+  .ceres-dot-glide {
+    animation: none !important;
   }
 }
