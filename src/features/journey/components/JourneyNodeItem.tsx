@@ -2,6 +2,7 @@ import { forwardRef, memo } from "react";
 import { Check, Lock } from "lucide-react";
 import type { JourneyNode } from "../types";
 import { CurrentLessonCard } from "./CurrentLessonCard";
+import { useConfetti } from "../lib/useConfetti";
 
 type Props = {
   node: JourneyNode;
@@ -19,6 +20,11 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
   const size = node.state === "current" ? CURRENT_SIZE : NODE_SIZE;
   const stackOnLeft = node.lane === "right"; // labels go to the opposite side
   const isCurrent = node.state === "current";
+  // Demo hook: the most-recently-completed node gets a one-off celebration.
+  // For a static mock we mark the last completed node as "just completed".
+  const justCompleted =
+    node.state === "completed" && node.lesson.id.endsWith("-c2");
+  const confetti = useConfetti(7, node.journeyIndex + 1);
 
   return (
     <div
@@ -44,6 +50,32 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
             className="pointer-events-none absolute -inset-1.5 rounded-full ring-1 ring-gold-soft/60"
           />
         )}
+        {justCompleted && (
+          <>
+            <span
+              aria-hidden
+              className="ceres-halo pointer-events-none absolute inset-0 rounded-full"
+              style={{ background: "oklch(0.75 0.11 82 / 0.45)" }}
+            />
+            {confetti.map((p) => (
+              <span
+                key={p.id}
+                aria-hidden
+                className="ceres-confetti pointer-events-none absolute left-1/2 top-1/2 block rounded-[1px]"
+                style={{
+                  width: p.size,
+                  height: p.size + 1,
+                  background: p.color,
+                  ["--tx" as string]: `${p.tx * 0.5}px`,
+                  ["--ty" as string]: `${p.ty * 0.5}px`,
+                  ["--tr" as string]: `${p.tr}deg`,
+                  ["--dur" as string]: `${p.dur}ms`,
+                  animationDelay: `${p.delay}ms`,
+                }}
+              />
+            ))}
+          </>
+        )}
         <div
           className={
             node.state === "completed"
@@ -53,7 +85,12 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
                 : "grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border/60"
           }
         >
-          {node.state === "completed" && <Check className="h-4 w-4" strokeWidth={2.5} />}
+          {node.state === "completed" && (
+            <Check
+              className={justCompleted ? "ceres-stamp h-4 w-4" : "h-4 w-4"}
+              strokeWidth={2.5}
+            />
+          )}
           {node.state === "current" && <span>{node.lesson.index}</span>}
           {node.state === "locked" && <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />}
         </div>

@@ -33,6 +33,14 @@ export const program: Program = {
           attendance: "pending",
           unlocks: "Rueda de Casino Básica",
           resourcesCount: 2,
+          // Cambia `variant` para previsualizar cada estado contextual:
+          // "confirm" | "starting_soon" | "payment_due" | "unlocked"
+          //  | "new_video" | "exam" | "stage_completed"
+          variant: "starting_soon",
+          startsInLabel: "Comienza en 42 min",
+          paymentLabel: "Cuota vence en 2 días",
+          newVideoLabel: "1 recurso nuevo",
+          kind: "class",
         },
         {
           id: "s1-c4",

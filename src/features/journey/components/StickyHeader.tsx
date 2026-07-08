@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { BookOpen, Calendar, Flame } from "lucide-react";
+import { BookOpen, Flame } from "lucide-react";
 import type { Program } from "../types";
 
 type Props = {
@@ -24,6 +24,19 @@ export function StickyHeader({ program, activeStageId, streak }: Props) {
       ? `Etapa ${stageShort} completada`
       : `Te ${remaining === 1 ? "falta 1 clase" : `faltan ${remaining} clases`} para completar ${stageShort}`;
 
+  // Streak tiers — the flame fills as consistency grows.
+  // 0-2 outline · 3-6 warm · 7-13 saturated · 14-29 gold · 30+ deep gold
+  const flameFill =
+    streak >= 30
+      ? "oklch(0.75 0.15 78)"
+      : streak >= 14
+        ? "var(--gold)"
+        : streak >= 7
+          ? "var(--state-amber)"
+          : streak >= 3
+            ? "oklch(0.82 0.09 78 / 0.7)"
+            : "transparent";
+
   return (
     <header className="sticky top-0 z-30 bg-background/85 backdrop-blur-md">
       {/* Top bar — mirrors "Hoy se baila, Elena" hero row */}
@@ -39,7 +52,7 @@ export function StickyHeader({ program, activeStageId, streak }: Props) {
 
         {/* Info chips — same family as "12 días · 5 prácticas" */}
         <div className="mt-3 flex items-center justify-end gap-2">
-          <Chip icon={<Calendar className="h-3.5 w-3.5" />} value={streak} label="días" tone="gold" />
+          <StreakChip streak={streak} flameFill={flameFill} />
           <Chip
             icon={<BookOpen className="h-3.5 w-3.5" />}
             value={completed}
@@ -71,11 +84,18 @@ export function StickyHeader({ program, activeStageId, streak }: Props) {
         </p>
 
         <div className="mt-4">
-          <div className="h-[3px] w-full overflow-hidden rounded-full bg-secondary">
+          <div className="relative h-[3px] w-full overflow-visible rounded-full bg-secondary">
             <div
               className="h-full rounded-full bg-olive transition-[width] duration-500 ease-out"
               style={{ width: `${percent}%` }}
             />
+            {percent > 0 && percent < 100 && (
+              <span
+                aria-hidden
+                className="ceres-dot-glide absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold shadow-[0_0_0_3px_oklch(0.75_0.11_82/0.18)]"
+                style={{ left: `${percent}%` }}
+              />
+            )}
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <p className="text-[12px] italic text-muted-foreground">
@@ -86,6 +106,29 @@ export function StickyHeader({ program, activeStageId, streak }: Props) {
         </div>
       </div>
     </header>
+  );
+}
+
+function StreakChip({
+  streak,
+  flameFill,
+}: {
+  streak: number;
+  flameFill: string;
+}) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-soft/70 px-3 py-1.5 text-[12px] text-foreground/85">
+      <span className="relative grid place-items-center">
+        <Flame
+          className="ceres-flame-pulse h-3.5 w-3.5"
+          strokeWidth={1.75}
+          fill={flameFill}
+          color="var(--olive)"
+        />
+      </span>
+      <span className="font-semibold">{streak}</span>
+      <span className="text-foreground/60">días</span>
+    </span>
   );
 }
 
