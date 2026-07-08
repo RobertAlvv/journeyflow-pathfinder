@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { BookOpen, Calendar, Flame } from "lucide-react";
+import { BookOpen, Flame } from "lucide-react";
 import type { Program } from "../types";
 
 type Props = {
