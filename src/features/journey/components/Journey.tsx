@@ -15,9 +15,10 @@ type Props = {
   nodes: JourneyNode[];
   registerNode: (nodeId: string, el: HTMLElement | null) => void;
   program: Program;
+  onCompletedTap?: (nodeId: string) => void;
 };
 
-export function Journey({ nodes, registerNode, program }: Props) {
+export function Journey({ nodes, registerNode, program, onCompletedTap }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
 
@@ -132,6 +133,7 @@ export function Journey({ nodes, registerNode, program }: Props) {
               node={node}
               x={positions[i]!.x}
               y={positions[i]!.y}
+              onCompletedTap={onCompletedTap}
             />
           ))}
           {milestones.map((m) => (
