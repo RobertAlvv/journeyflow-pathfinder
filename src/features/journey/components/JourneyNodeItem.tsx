@@ -8,13 +8,14 @@ type Props = {
   node: JourneyNode;
   x: number; // px, node center
   y: number; // px, node center
+  onCompletedTap?: (nodeId: string) => void;
 };
 
 const NODE_SIZE = 44;
 const CURRENT_SIZE = 56;
 
 const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNodeItem(
-  { node, x, y },
+  { node, x, y, onCompletedTap },
   ref,
 ) {
   const size = node.state === "current" ? CURRENT_SIZE : NODE_SIZE;
@@ -76,24 +77,27 @@ const JourneyNodeItemImpl = forwardRef<HTMLDivElement, Props>(function JourneyNo
             ))}
           </>
         )}
-        <div
-          className={
-            node.state === "completed"
-              ? "grid h-full w-full place-items-center rounded-full bg-olive text-surface-dark-foreground ring-1 ring-border/50"
-              : node.state === "current"
-                ? "relative grid h-full w-full place-items-center rounded-full bg-gold-soft text-foreground/85 font-display text-lg font-semibold ring-1 ring-border/50"
-                : "grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border/60"
-          }
-        >
-          {node.state === "completed" && (
+        {node.state === "completed" ? (
+          <button
+            type="button"
+            onClick={() => onCompletedTap?.(node.id)}
+            aria-label={`Ver detalle de la clase ${node.lesson.index}`}
+            className="grid h-full w-full place-items-center rounded-full bg-olive text-surface-dark-foreground ring-1 ring-border/50 transition-transform active:scale-[0.95]"
+          >
             <Check
               className={justCompleted ? "ceres-stamp h-4 w-4" : "h-4 w-4"}
               strokeWidth={2.5}
             />
-          )}
-          {node.state === "current" && <span>{node.lesson.index}</span>}
-          {node.state === "locked" && <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />}
-        </div>
+          </button>
+        ) : node.state === "current" ? (
+          <div className="relative grid h-full w-full place-items-center rounded-full bg-gold-soft text-foreground/85 font-display text-lg font-semibold ring-1 ring-border/50">
+            <span>{node.lesson.index}</span>
+          </div>
+        ) : (
+          <div className="grid h-full w-full place-items-center rounded-full bg-card text-locked-foreground ring-1 ring-border/60">
+            <Lock className="h-3.5 w-3.5" strokeWidth={1.75} />
+          </div>
+        )}
       </div>
 
       {/* Side content */}
